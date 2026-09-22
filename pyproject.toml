@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ggasm"
+version = "0.1.0"
+description = "A small, readable RISC-V (RV64IM) assembler for teaching, which runs under Pyodide"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Phil Peterson", email = "phpeterson@usfca.edu" },
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Assemblers",
+    "Topic :: Education",
+]
+# No runtime dependencies: the parser is generated ahead of time (npm run gen:parser).
+dependencies = []
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8",
+    # builds the parser from rv64.lark when the generated one is absent;
+    # keep the version in step with scripts/gen-parser.mjs
+    "lark==1.3.1",
+]
+
+[project.scripts]
+ggasm = "ggasm.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ggasm = ["rv64.lark"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+pythonpath = ["src"]

@@ -1,0 +1,42 @@
+// Grammar for the ggasm subset of RISC-V (RV64IM) assembly language.
+//
+// A program is a sequence of lines. Each line may have a label, followed by
+// an optional directive or instruction. This grammar only describes syntax:
+// whether a mnemonic exists, or takes the right kinds of operands, is checked
+// by the assembler after parsing.
+
+program     : line*
+
+line        : label? (directive | instruction)? _NL
+
+label       : NAME ":"
+
+directive   : "." NAME (dir_arg ("," dir_arg)*)?
+?dir_arg    : NAME | NUMBER
+
+instruction : NAME (operand ("," operand)*)?
+
+?operand    : register
+            | memory
+            | immediate
+            | label_ref
+
+register    : REG
+memory      : immediate? "(" register ")"     // 8(sp) or (sp)
+immediate   : NUMBER | CHAR
+label_ref   : NAME
+
+// Register names take priority over label names
+REG.2       : /(x([12]?[0-9]|3[01])|zero|ra|sp|gp|tp|fp|t[0-6]|s(1[01]|[0-9])|a[0-7])\b/
+
+NAME        : /[A-Za-z_][A-Za-z0-9_.]*/
+NUMBER      : /-?(0[xX][0-9A-Fa-f]+|0[bB][01]+|[0-9]+)/
+CHAR        : /'(\\.|[^'\\])'/
+
+LINE_COMMENT  : /#[^\n]*/
+BLOCK_COMMENT : /\/\*(.|\n)*?\*\//
+_NL           : /(\r?\n)+/
+
+%ignore LINE_COMMENT
+%ignore BLOCK_COMMENT
+%ignore /[ \t]+/
