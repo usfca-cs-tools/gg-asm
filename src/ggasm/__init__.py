@@ -4,7 +4,7 @@
     program = assemble(source_text)
     program.words      # list of 32-bit instruction words
 """
-
+from . import _rv64_parser, assembler, encoder, errors, opcodes, parser
 from .assembler import Program, assemble, assemble_files
 from .errors import AsmError, Diagnostic
 
