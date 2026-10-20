@@ -19,14 +19,9 @@ def test_unknown_instruction():
     assert errors("\n  frob a0, a1\n") == ["test.s:2:3: error: unknown instruction 'frob'"]
 
 
-@pytest.mark.parametrize("source, hint", [
-    ("sll t0, a1, 2", "use 'slli'"),
-    ("sra t1, t1, 32", "use 'srai'"),
-    ("add sp, sp, -16", "use 'addi'"),
-])
-def test_register_form_with_immediate_suggests_immediate_form(source, hint):
-    [message] = errors(source)
-    assert "must be a register" in message and hint in message
+def test_register_operand_required():
+    [message] = errors("sub a0, a0, 1")
+    assert message == "test.s:1:1: error: operand 3 of 'sub' must be a register, not '1'"
 
 
 @pytest.mark.parametrize("source, message", [

@@ -53,6 +53,13 @@ sraiw addw subw sllw srlw sraw`, `mul mulh mulhsu mulhu div divu rem remu`,
 sltz sgtz beqz bnez blez bgez bltz bgtz bgt ble bgtu bleu j jal jr jalr ret
 call tail`.
 
+**Immediate operands to register instructions:** as in GNU `as` and
+llvm-mc, `add and or xor slt sltu sll srl sra addw sllw srlw sraw` with an
+immediate in place of the second source register are assembled as the
+immediate instruction, so `sll t0, a1, 2` is `slli t0, a1, 2` and
+`add sp, sp, -16` is `addi sp, sp, -16`. Instructions with no immediate form,
+such as `sub` and `mul`, still need a register.
+
 **Syntax:** `#` and `/* ... */` comments; `label:` on its own line or before
 an instruction; registers `x0`-`x31` or ABI names (`zero ra sp gp tp t0-t6
 s0-s11 fp a0-a7`); decimal, `0x` hex, `0b` binary and `'c'` character
@@ -69,9 +76,6 @@ file declares them `.global`.
 
 These are deliberate, to keep the language small and regular:
 
-- A register instruction needs a register. `sll t0, a1, 2` and
-  `add sp, sp, -16` are errors, with a hint to use `slli` or `addi`. GNU `as`
-  quietly accepts them.
 - `li` takes 32-bit signed values: `addi` if the value fits in 12 bits,
   otherwise `lui` then `addiw`. A 64-bit literal that is a sign-extended
   32-bit value, like `0xFFFFFFFFFFFFFFFF` (-1), is fine.
