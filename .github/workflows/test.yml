@@ -35,7 +35,6 @@ jobs:
         node-version: '22'
         cache: npm
     - run: npm ci
-    - run: npm run gen:parser
     - run: npm run test:pyodide
     - uses: actions/setup-python@v6
       with:
