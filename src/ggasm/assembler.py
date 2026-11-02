@@ -288,9 +288,23 @@ PSEUDO_INSTRUCTIONS = {
 }
 
 
+# A register instruction written with an immediate in place of rs2, such as
+# `sll t0, a1, 2` or `add sp, sp, -16`. Like GNU as and llvm-mc, assemble
+# it as the matching immediate instruction (slli, addi, ...).
+IMMEDIATE_FORMS = {
+    "add": "addi", "slt": "slti", "sltu": "sltiu",
+    "xor": "xori", "or": "ori", "and": "andi",
+    "sll": "slli", "srl": "srli", "sra": "srai",
+    "addw": "addiw", "sllw": "slliw", "srlw": "srliw", "sraw": "sraiw",
+}
+
+
 def _expand(stmt):
     if stmt.name in PSEUDO_INSTRUCTIONS:
         return PSEUDO_INSTRUCTIONS[stmt.name](stmt)
+    if (stmt.name in IMMEDIATE_FORMS and len(stmt.operands) == 3
+            and isinstance(stmt.operands[2], Imm)):
+        return [(IMMEDIATE_FORMS[stmt.name], stmt.operands)]
     if stmt.name in OPCODES:
         return [(stmt.name, stmt.operands)]
     raise AsmOperandError(f"unknown instruction '{stmt.name}'")
@@ -340,10 +354,7 @@ def _encode(inst, program):
         where = f"operand {i + 1} of '{inst.mnemonic}'"
         if kind in ("rd", "rs1", "rs2"):
             if not isinstance(op, Reg):
-                hint = ""
-                if kind == "rs2" and isinstance(op, Imm) and inst.mnemonic + "i" in OPCODES:
-                    hint = f"; for an immediate, use '{inst.mnemonic}i'"
-                raise AsmOperandError(f"{where} must be a register, not '{op}'{hint}")
+                raise AsmOperandError(f"{where} must be a register, not '{op}'")
             fields[kind] = op.num
         elif kind == "mem":
             if not isinstance(op, Mem):
