@@ -47,7 +47,8 @@ branches `beq bne blt bge bltu bgeu`, loads `lb lh lw ld lbu lhu lwu`,
 stores `sb sh sw sd`, `addi slti sltiu xori ori andi slli srli srai`,
 `add sub sll slt sltu xor srl sra or and`, the `*w` forms `addiw slliw srliw
 sraiw addw subw sllw srlw sraw`, `mul mulh mulhsu mulhu div divu rem remu`,
-`mulw divw divuw remw remuw`, and `ecall ebreak`.
+`mulw divw divuw remw remuw`, `ecall ebreak`, and `unimp` (`0xc0001073`,
+an illegal instruction that traps).
 
 **Pseudo-instructions:** `nop li la mv not neg negw sext.w zext.b seqz snez
 sltz sgtz beqz bnez blez bgez bltz bgtz bgt ble bgtu bleu j jal jr jalr ret

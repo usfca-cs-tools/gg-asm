@@ -2,7 +2,7 @@
 
 The table below is copied verbatim from https://github.com/riscv/riscv-opcodes
 (files extensions/rv_i, rv64_i, rv_m and rv64_m at commit 5783cf3), keeping only
-the instructions ggasm supports. Each line is:
+the instructions ggasm supports, plus ``unimp`` at the end. Each line is:
 
     mnemonic  <operand fields>  <fixed bit ranges>
 
@@ -88,6 +88,11 @@ divw    rd rs1 rs2 31..25=1 14..12=4 6..2=0x0E 1..0=3
 divuw   rd rs1 rs2 31..25=1 14..12=5 6..2=0x0E 1..0=3
 remw    rd rs1 rs2 31..25=1 14..12=6 6..2=0x0E 1..0=3
 remuw   rd rs1 rs2 31..25=1 14..12=7 6..2=0x0E 1..0=3
+
+# Not from riscv-opcodes: unimp is the canonical illegal instruction,
+# csrrw x0, cycle, x0 (writing the read-only cycle CSR traps), as encoded by
+# GNU as and llvm-mc for targets without the C extension.
+unimp    31..20=0xC00 19..15=0 14..12=1 11..7=0 6..2=0x1C 1..0=3
 """
 
 # Bit positions (msb, lsb) of each operand field, from riscv-opcodes arg_lut.csv
