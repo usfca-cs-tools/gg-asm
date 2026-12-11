@@ -8,6 +8,7 @@ dist/
 .venv/
 .DS_Store
 node_modules/
+.envrc
 
 # Checked in _rv64_parser.py into the repo instead of
 # generating it per build. 
